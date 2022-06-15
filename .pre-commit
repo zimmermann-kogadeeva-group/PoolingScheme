@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+
+# Copy/link this script to .git/hooks with (ln -s ../../.pre-commit .git/hooks/pre-commit)
+
+source .venv/bin/activate
+pip freeze > requirements.txt
+git add requirements.txt
+

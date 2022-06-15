@@ -1,0 +1,9 @@
+
+# Python related
+.venv/
+.ipynb_checkpoints/
+
+# File types
+*.swp
+*.log
+
