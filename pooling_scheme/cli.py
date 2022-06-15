@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from .schemes import Schemes, check_scheme
+from .main import Schemes, check_scheme
 
 
 class SplitArgsInt(argparse.Action):

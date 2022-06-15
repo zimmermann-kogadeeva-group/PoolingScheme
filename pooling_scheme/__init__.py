@@ -1,2 +1,2 @@
 
-from . import schemes
+from . import main
