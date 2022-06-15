@@ -18,3 +18,5 @@ requirements.txt:
 .PHONY: install_precommit
 install_precommit: .git/hooks/pre-commit
 
+clean:
+	rm -rf dist build pooling_scheme.egg-info 
