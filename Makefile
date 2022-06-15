@@ -9,6 +9,10 @@ ACTIVATE = source .venv/bin/activate
 install_packages: .venv requirements.txt
 	${ACTIVATE} && pip install -r requirements.txt
 
+.PHONY: test_install
+test_install: install_packages
+	${ACTIVATE} && pip install -e ./
+
 requirements.txt:
 	${ACTIVATE} && pip freeze > $@
 
