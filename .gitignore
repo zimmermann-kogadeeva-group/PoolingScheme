@@ -5,6 +5,7 @@
 
 build/
 dist/
+pooling_scheme/__pycache__/
 *.egg-info/
 
 # File types

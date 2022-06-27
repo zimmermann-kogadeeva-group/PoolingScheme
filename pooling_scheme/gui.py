@@ -44,6 +44,7 @@ def main():
         if event == "OK":
             values["cap"] = int(values["cap"]) if values["cap"] else None
             values["seed"] = int(values["seed"]) if values["seed"] else None
+            values["drugs"] = int(values["drugs"]) if values["drugs"] else None
             s = Schemes(
                     int(values["pools"]), 
                     int(values["repl"]),
@@ -51,9 +52,8 @@ def main():
                     cap=values["cap"],
                     seed=values["seed"]
                 )
-            #TODO: save using pandas to_csv
-            #TODO: incorporate num_drugs argument
-            s.get_new_scheme(0, "normal", save=values["filename"])
+            s.get_new_scheme(num_drugs=values["drugs"], 
+                             save=values["filename"])
             break
     
     window.close()

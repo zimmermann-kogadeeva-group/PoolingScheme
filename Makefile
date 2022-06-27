@@ -23,4 +23,4 @@ requirements.txt:
 install_precommit: .git/hooks/pre-commit
 
 clean:
-	rm -rf dist build pooling_scheme.egg-info 
+	rm -rf dist build pooling_scheme.egg-info pooling_scheme/__pycache__/ 

@@ -5,6 +5,7 @@ from itertools import combinations
 import json
 import numpy as np
 from os import path
+import pandas as pd
 from scipy.spatial.distance import pdist, cdist, squareform
 import sys
 
@@ -138,7 +139,7 @@ class Schemes(object):
         return new_scheme
 
     def get_new_scheme(self, start_idx=0, alg="normal", 
-                       check=False, save=None, **kwargs):
+                       check=False, save=None, num_drugs=None, **kwargs):
         new_scheme = getattr(self, f"__{alg}__")(start_idx)
         if check and not check_scheme(new_scheme, self.__m__):
             new_scheme = None
@@ -151,8 +152,18 @@ class Schemes(object):
                     'cap': self.__cap__,
                     'seed': self.__seed__,
                     'save': save}
-            save_scheme = [] if new_scheme is None else new_scheme
-            np.savetxt(save, save_scheme, header=str(args), fmt="%i")
+
+            save_scheme = np.array([[]]) if new_scheme is None else new_scheme
+            if num_drugs is not None:
+                cutoff = min(num_drugs, save_scheme.shape[0])
+                save_scheme = save_scheme[:cutoff]
+            cols = [f"Pool {i+1}" for i in range(save_scheme.shape[1])]
+            rows = [f"Drug {i+1}" for i in range(save_scheme.shape[0])]
+            save_scheme = pd.DataFrame(save_scheme, index=rows, columns=cols)
+            with open(save, "w") as fh:
+                fh.write("# " + str(args) + "\n")
+                save_scheme.to_csv(fh)
+
         return new_scheme
 
     def get_all_sizes(self, alg="normal", save=None, **kwargs):
