@@ -16,6 +16,9 @@ test_install: install_packages
 requirements.txt:
 	${ACTIVATE} && pip freeze > $@
 
+dist/pooling_scheme:
+	pyinstaller --onefile -p pooling_scheme -n pooling_scheme pooling_scheme/gui.py
+
 .git/hooks/pre-commit:
 	ln -s ../../.pre-commit $@
 
@@ -23,4 +26,5 @@ requirements.txt:
 install_precommit: .git/hooks/pre-commit
 
 clean:
-	rm -rf dist build pooling_scheme.egg-info pooling_scheme/__pycache__/ 
+	rm -rf dist build pooling_scheme.egg-info \
+		pooling_scheme/__pycache__/ pooling_scheme.spec

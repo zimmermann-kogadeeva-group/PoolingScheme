@@ -16,8 +16,7 @@ setuptools.setup(
     url="https://git.embl.de/BartoszBartmanski/pooling_scheme",
     python_requires='>=3.8',
     install_requires=[
-        "numpy",
-        "scipy"
+        "numpy", "scipy", "pandas"
     ],
     packages=setuptools.find_packages(),
     entry_points={
