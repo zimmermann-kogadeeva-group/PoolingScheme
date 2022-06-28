@@ -17,7 +17,7 @@ requirements.txt:
 	${ACTIVATE} && pip freeze > $@
 
 dist/pooling_scheme:
-	pyinstaller --onefile -p pooling_scheme -n pooling_scheme pooling_scheme/gui.py
+	pyinstaller -F -w -p pooling_scheme/ -n pooling_scheme pooling_scheme/gui.py
 
 .git/hooks/pre-commit:
 	ln -s ../../.pre-commit $@

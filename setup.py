@@ -13,7 +13,7 @@ setuptools.setup(
     description="Python package for generating pooling schemes.",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://git.embl.de/BartoszBartmanski/pooling_scheme",
+    url="https://git.embl.de/bartmans/pooling_scheme",
     python_requires='>=3.8',
     install_requires=[
         "numpy", "scipy", "pandas"
