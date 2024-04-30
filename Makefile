@@ -1,30 +1,32 @@
 
 SHELL = /bin/bash
-ACTIVATE = source .venv/bin/activate 
+ACTIVATE = source .venv/bin/activate
+
+.PHONY: venv build upload check isort tags clean data
 
 .venv:
 	python3 -m venv $@
 
-.PHONY: install_packages
-install_packages: .venv requirements.txt
-	${ACTIVATE} && pip install -r requirements.txt
-
-.PHONY: test_install
-test_install: install_packages
-	${ACTIVATE} && pip install -e ./
+venv: .venv
+	${ACTIVATE} && pip install -e .
 
 requirements.txt:
 	${ACTIVATE} && pip freeze > $@
 
-dist/pooling_scheme:
-	pyinstaller -F -w -p pooling_scheme/ -n pooling_scheme pooling_scheme/gui.py
+build:
+	${ACTIVATE} && python3 -m build
 
-.git/hooks/pre-commit:
-	ln -s ../../.pre-commit $@
+upload: build
+	${ACTIVATE} && python3 -m twine upload -r pypi -u __token__ dist/*
 
-.PHONY: install_precommit
-install_precommit: .git/hooks/pre-commit
+check:
+	flake8 src streamlit_app.py
+
+isort:
+	isort src streamlit_app.py
+
+tags:
+	ctags-universal --recurse src
 
 clean:
-	rm -rf dist build pooling_scheme.egg-info \
-		pooling_scheme/__pycache__/ pooling_scheme.spec
+	rm -rf src/*.egg-info/ **/__pycache__/ build/ dist/ report.xml

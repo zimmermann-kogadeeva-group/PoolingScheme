@@ -5,10 +5,18 @@
 
 build/
 dist/
-pooling_scheme/__pycache__/
+**/__pycache__/
 *.egg-info/
 
 # File types
 *.swp
 *.log
 
+# Misc
+.envrc
+tags
+notes.md
+
+# Data
+*.xlsx
+*.csv
