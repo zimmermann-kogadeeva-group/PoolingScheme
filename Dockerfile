@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
     software-properties-common \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install . && pip install streamlit
+RUN pip install --no-cache . && pip install --no-cache streamlit
 
 EXPOSE 8501
 
