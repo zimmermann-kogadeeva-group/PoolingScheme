@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pooling_scheme"
-version = "0.3.0"
+version = "0.4.0"
 requires-python = ">=3.6"
 description = "Python package to generate pooling scheme"
 readme = "README.md"
@@ -33,7 +33,7 @@ profile = "black"
 src_paths = ["src", "tests"]
 
 [tool.bumpver]
-current_version = "0.3.0"
+current_version = "0.4.0"
 version_pattern = "MAJOR.MINOR.PATCH"
 commit_message  = "Bump version {old_version} -> {new_version}"
 commit          = true
