@@ -22,7 +22,7 @@ dependencies = [
 streamlit = ["streamlit"]
 
 [project.scripts]
-pooling-scheme = "pooling_scheme.__main__:main"
+pooling-scheme = "pooling_scheme.cli:Interface"
 
 [project.urls]
 "Homepage" = "https://git.embl.de/bartmans/PoolingScheme"
