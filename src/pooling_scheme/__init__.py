@@ -1,3 +1,3 @@
-from .main import Schemes, check_scheme, read_header, cap_scheme
+from .main import get_scheme, read_header
 
 __version__ = "0.4.1"

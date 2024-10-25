@@ -4,7 +4,7 @@ import json
 import pandas as pd
 import streamlit as st
 
-from pooling_scheme import Schemes
+from pooling_scheme import get_scheme
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
     col1, col2, col3 = st.columns(3)
     with col1:
         num_pools = st.number_input(
-            "Number of pools", 10, key="num_pools", max_value=40
+            "Number of pools", 10, key="num_pools", max_value=92
         )
     with col2:
         num_repl = st.number_input(
@@ -39,12 +39,18 @@ def main():
     with col3:
         overlap = st.number_input("Overlap size", 2, key="overlap")
 
-    sc = Schemes(num_pools, num_repl, overlap)
+    # Optional arguments
+    st.markdown("Optional arguments:")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        num_drugs = st.number_input("num_drugs", value=None, step=1, key="num_drugs")
+    with col2:
+        cap = st.number_input("cap", value=None, step=1, key="cap")
+    with col3:
+        seed = st.number_input("seed", value=None, step=1, key="seed")
 
     # Create the pooling scheme
-    cols = [f"Pool {i+1}" for i in range(num_pools)]
-    pool_scheme, metadata = sc.get_new_scheme()
-    pool_scheme = pd.DataFrame(pool_scheme, columns=cols)
+    pool_scheme = get_scheme(num_pools, num_repl, overlap, num_drugs, cap, seed)
 
     # Check if a table with compound names was given
     if compounds is not None:
@@ -76,8 +82,6 @@ def main():
 
     else:
         st.write(pool_scheme)
-
-    st.download_button("Get metadata", json.dumps(metadata))
 
 
 if __name__ == "__main__":
