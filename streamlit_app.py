@@ -10,22 +10,6 @@ from pooling_scheme import get_scheme
 def main():
     st.title("Create a pooling scheme")
 
-    # Give the option to upload table with compound names
-    st.markdown(
-        """
-        Table with compound names (which is optional) should contain columns in
-        the following order:
-        1. Names  
-        2. MZ (optional)  
-        3. RT (optional)  
-        """
-    )
-    compounds = st.file_uploader(
-        "Upload table with compounds:",
-        type=["csv", "xlsx"],
-        key="compounds",
-    )
-
     # Create boxes to input parameters
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -43,14 +27,34 @@ def main():
     st.markdown("Optional arguments:")
     col1, col2, col3 = st.columns(3)
     with col1:
-        num_drugs = st.number_input("num_drugs", value=None, step=1, key="num_drugs")
+        num_drugs = st.number_input(
+            "Number of drugs", value=None, step=1, key="num_drugs"
+        )
     with col2:
-        cap = st.number_input("cap", value=None, step=1, key="cap")
+        cap = st.number_input("Cap", value=None, step=1, key="cap")
     with col3:
-        seed = st.number_input("seed", value=None, step=1, key="seed")
+        seed = st.number_input("Seed", value=42, step=1, key="seed")
 
     # Create the pooling scheme
-    pool_scheme = get_scheme(num_pools, num_repl, overlap, num_drugs, cap, seed)
+    pool_scheme, metadata = get_scheme(
+        num_pools, num_repl, overlap, num_drugs, cap, seed
+    )
+
+    # Give the option to upload table with compound names
+    st.markdown(
+        """
+        Table with compound names (which is optional) should contain columns in
+        the following order:
+        1. Names  
+        2. MZ (optional)  
+        3. RT (optional)  
+        """
+    )
+    compounds = st.file_uploader(
+        "Upload table with compounds:",
+        type=["csv", "xlsx"],
+        key="compounds",
+    )
 
     # Check if a table with compound names was given
     if compounds is not None:
@@ -78,10 +82,22 @@ def main():
         else:
             comp_names = df_comps.iloc[:, 0]
             pool_scheme = pool_scheme.iloc[:num_comps].set_index(comp_names)
-            st.write(pool_scheme)
 
-    else:
-        st.write(pool_scheme)
+    # Add warning that num_drugs is bigger than pooling scheme
+    if num_drugs is not None and num_drugs > len(pool_scheme):
+        st.warning(
+            f"Number of drugs parameter ({num_drugs}) is bigger than the maximum size "
+            f"of this pooling scheme ({len(pool_scheme)})"
+        )
+
+    st.write(pool_scheme)
+
+    st.download_button(
+        label="Download data",
+        data=(f"# {metadata}\n" + pool_scheme.to_csv()).encode("utf-8"),
+        file_name="pooling_scheme.csv",
+        mime="text/csv",
+    )
 
 
 if __name__ == "__main__":

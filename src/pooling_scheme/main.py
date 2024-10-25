@@ -62,22 +62,22 @@ def get_scheme(
         index=[f"Drug_{i}" for i in range(1, len(idxs) + 1)],
     )
 
+    metadata = {
+        "num_pools": num_pools,
+        "num_repl": num_repl,
+        "overlap": overlap,
+        "num_drugs": num_drugs,
+        "cap": cap,
+        "seed": seed,
+        "custom_possible": custom_possible,
+    }
     if save is not None:
-        metadata = {
-            "num_pools": num_pools,
-            "num_repl": num_repl,
-            "overlap": overlap,
-            "num_drugs": num_drugs,
-            "cap": cap,
-            "seed": seed,
-            "custom_possible": custom_possible,
-        }
         with open(save, "w") as fh:
             fh.write("# " + str(metadata) + "\n")
             new_scheme.to_csv(fh)
 
     # Return as dataframe
-    return new_scheme
+    return new_scheme, metadata
 
 
 def read_header(filename):
@@ -107,4 +107,4 @@ def cli():
     )
 
     args = parser.parse_args()
-    s = get_scheme(**vars(args))
+    get_scheme(**vars(args))
