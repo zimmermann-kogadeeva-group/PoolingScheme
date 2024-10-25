@@ -92,6 +92,11 @@ def main():
 
     st.write(pool_scheme)
 
+    st.write(
+        "Number of drugs per pool:",
+        pool_scheme.sum().rename(index="Number of drugs"),
+    )
+
     st.download_button(
         label="Download data",
         data=(f"# {metadata}\n" + pool_scheme.to_csv()).encode("utf-8"),
