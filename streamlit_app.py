@@ -70,23 +70,36 @@ def main():
         overlap = st.number_input("Overlap size", 2, key="overlap")
 
     # Optional arguments
-    st.markdown("Optional arguments:")
+    st.markdown("**Optional arguments:**")
     col1, col2, col3 = st.columns(3)
     with col1:
         num_drugs = st.number_input(
             "Number of drugs", value=None, step=1, key="num_drugs"
         )
     with col2:
-        cap = st.number_input("Cap", value=None, step=1, key="cap")
+        cap = st.number_input(
+            "Cap",
+            value=None,
+            step=1,
+            key="cap",
+            help="Maximum number of drugs per pool",
+        )
     with col3:
-        seed = st.number_input("Seed", value=42, step=1, key="seed")
+        seed = st.number_input(
+            "Seed",
+            value=42,
+            step=1,
+            key="seed",
+            help="Random number used in the algorithm",
+        )
 
     # Create the pooling scheme
     pool_scheme, metadata = get_scheme(
         num_pools, num_repl, overlap, num_drugs, cap, seed
     )
 
-    pool_scheme = add_drug_info(pool_scheme)
+    if st.toggle("Additional drug info", value=False, key="add_drug_info"):
+        pool_scheme = add_drug_info(pool_scheme)
 
     # Add warning that num_drugs is bigger than pooling scheme
     if num_drugs is not None and num_drugs > len(pool_scheme):
