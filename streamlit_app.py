@@ -4,7 +4,12 @@ import json
 import pandas as pd
 import streamlit as st
 
-from pooling_scheme import get_scheme
+from pooling_scheme import get_scheme as _get_scheme
+
+
+@st.cache_data(max_entries=100)
+def get_scheme(*args, **kwargs):
+    return _get_scheme(*args, **kwargs)
 
 
 def add_drug_info(pool_scheme):
