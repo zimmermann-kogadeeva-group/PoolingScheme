@@ -7,6 +7,52 @@ import streamlit as st
 from pooling_scheme import get_scheme
 
 
+def add_drug_info(pool_scheme):
+    # Give the option to upload table with compound names
+    # TODO: need to incorporate MZ and RT info
+    st.markdown(
+        """
+        Table with compound names (which is optional) should contain columns in
+        the following order:
+        1. Names  
+        2. MZ (optional)  
+        3. RT (optional)  
+        """
+    )
+    compounds = st.file_uploader(
+        "Upload table with compounds:",
+        type=["csv", "xlsx"],
+        key="compounds",
+    )
+
+    # Check if a table with compound names was given
+    if compounds is not None:
+        # Read in the table correctly based on the format
+        if compounds.name.endswith(".csv"):
+            df_comps = pd.read_csv(compounds)
+        elif compounds.name.endswith(".xlsx"):
+            df_comps = pd.read_excel(compounds)
+
+        # Make sure that the number of compounds given in the table does not
+        # exceed the capacity of the pooling scheme
+        num_comps = df_comps.shape[0]
+        max_num_comps = pool_scheme.shape[0]
+
+        # If number of compounds exceeds the capacity of the pooling scheme
+        # show the message
+        if num_comps > max_num_comps:
+            st.warning(
+                f"Too many compounds given ({num_comps}): increase number "
+                "of pools or decrease number of replicates!"
+            )
+        # Otherwise, add the labels to the pooling scheme
+        else:
+            comp_names = df_comps.iloc[:, 0]
+            pool_scheme = pool_scheme.iloc[:num_comps].set_index(comp_names)
+
+    return pool_scheme
+
+
 def main():
     st.title("Create a pooling scheme")
 
@@ -40,54 +86,14 @@ def main():
         num_pools, num_repl, overlap, num_drugs, cap, seed
     )
 
-    # Give the option to upload table with compound names
-    st.markdown(
-        """
-        Table with compound names (which is optional) should contain columns in
-        the following order:
-        1. Names  
-        2. MZ (optional)  
-        3. RT (optional)  
-        """
-    )
-    compounds = st.file_uploader(
-        "Upload table with compounds:",
-        type=["csv", "xlsx"],
-        key="compounds",
-    )
-
-    # Check if a table with compound names was given
-    if compounds is not None:
-        # Read in the table correctly based on the format
-        if compounds.name.endswith(".csv"):
-            df_comps = pd.read_csv(compounds)
-        elif compounds.name.endswith(".xlsx"):
-            df_comps = pd.read_excel(compounds)
-        else:
-            raise ValueError("Unknown file format")
-
-        # Make sure that the number of compounds given in the table does not
-        # exceed the capacity of the pooling scheme
-        num_comps = df_comps.shape[0]
-        max_num_comps = pool_scheme.shape[0]
-
-        # If number of compounds exceeds the capacity of the pooling scheme
-        # show the message
-        if num_comps > max_num_comps:
-            st.write(
-                "Too many compounds given: increase number "
-                "of pools or decrease number of replicates!"
-            )
-        # Otherwise, add the labels to the pooling scheme
-        else:
-            comp_names = df_comps.iloc[:, 0]
-            pool_scheme = pool_scheme.iloc[:num_comps].set_index(comp_names)
+    pool_scheme = add_drug_info(pool_scheme)
 
     # Add warning that num_drugs is bigger than pooling scheme
     if num_drugs is not None and num_drugs > len(pool_scheme):
         st.warning(
             f"Number of drugs parameter ({num_drugs}) is bigger than the maximum size "
-            f"of this pooling scheme ({len(pool_scheme)})"
+            f"of this pooling scheme ({len(pool_scheme)}).\nTry changing number of "
+            "pools or seed number."
         )
 
     st.write(pool_scheme)
