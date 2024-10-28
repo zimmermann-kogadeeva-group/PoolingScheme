@@ -118,7 +118,7 @@ def main():
 
     st.write(
         "Number of drugs per pool:",
-        pool_scheme.sum().rename(index="Number of drugs"),
+        pool_scheme.sum().rename(index="Number of drugs").to_frame().transpose(),
     )
 
     st.download_button(
