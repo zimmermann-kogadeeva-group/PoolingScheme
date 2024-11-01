@@ -85,6 +85,40 @@ def read_header(filename):
         return ast.literal_eval(fh.readlines(1)[0].strip("# \n"))
 
 
+def apply_constraints(
+    pool_scheme, mz_values, rt_values, mz_threshold=2.0, rt_threshold=0.5
+):
+    num_pools = pool_scheme.shape[1]
+    num_repl = pool_scheme.sum(axis=1).unique()
+    assert len(num_repl) == 1, "Invalid pooling scheme"
+    num_repl = num_repl[0]
+
+    unused_scheme_idxs = set(range(pool_scheme.shape[0]))
+    idxs = []
+
+    for idx, (mz_val, rt_val) in enumerate(zip(mz_values, rt_values)):
+        mz_cond = np.isclose(mz_val, mz_values[:idx], rtol=0, atol=mz_threshold)
+        rt_cond = np.isclose(rt_val, rt_values[:idx], rtol=0, atol=rt_threshold)
+        overlapping_drugs = np.where(mz_cond & rt_cond)[0]
+
+        if len(overlapping_drugs):
+            tmp = pool_scheme.iloc[idxs].iloc[overlapping_drugs]
+            for i in unused_scheme_idxs:
+                if np.all(
+                    cdist(tmp, [pool_scheme.iloc[i]], "hamming") * tmp.shape[1]
+                    == 2 * num_repl
+                ):
+                    unused_scheme_idxs.remove(i)
+                    new_ps_idx = i
+                    break
+        else:
+            new_ps_idx = unused_scheme_idxs.pop()
+
+        idxs.append(new_ps_idx)
+
+    return pool_scheme.iloc[idxs].reset_index(drop=True)
+
+
 def cli():
     parser = argparse.ArgumentParser(description="Generate a new scheme")
 

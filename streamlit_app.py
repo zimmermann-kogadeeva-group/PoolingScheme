@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from pooling_scheme import get_scheme as _get_scheme
+from pooling_scheme import apply_constraints
 
 
 @st.cache_data(max_entries=100)
@@ -30,6 +31,12 @@ def add_drug_info(pool_scheme):
         key="compounds",
     )
 
+    col1, col2 = st.columns(2)
+    with col1:
+        mz_thresh = st.number_input("M/Z threshold", value=2.0)
+    with col2:
+        rt_thresh = st.number_input("RT threshold", value=0.5)
+
     # Check if a table with compound names was given
     if compounds is not None:
         # Read in the table correctly based on the format
@@ -52,8 +59,20 @@ def add_drug_info(pool_scheme):
             )
         # Otherwise, add the labels to the pooling scheme
         else:
-            comp_names = df_comps.iloc[:, 0]
-            pool_scheme = pool_scheme.iloc[:num_comps].set_index(comp_names)
+            # If MZ and RT are given
+            if df_comps.shape[1] > 1:
+                pool_scheme = df_comps.join(
+                    apply_constraints(
+                        pool_scheme,
+                        df_comps.iloc[:, 1],
+                        df_comps.iloc[:, 2],
+                        mz_thresh,
+                        rt_thresh,
+                    )
+                )
+            # If just the names are given
+            else:
+                pool_scheme = df_comps.join(pool_scheme.iloc[:num_comps])
 
     return pool_scheme
 
@@ -118,7 +137,11 @@ def main():
 
     st.write(
         "Number of drugs per pool:",
-        pool_scheme.sum().rename(index="Number of drugs").to_frame().transpose(),
+        pool_scheme.filter(like="Pool")
+        .sum()
+        .rename(index="Number of drugs")
+        .to_frame()
+        .transpose(),
     )
 
     st.download_button(
