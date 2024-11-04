@@ -93,6 +93,14 @@ def apply_constraints(
     assert len(num_repl) == 1, "Invalid pooling scheme"
     num_repl = num_repl[0]
 
+    assert len(mz_values) == len(rt_values)
+
+    if pool_scheme.shape[0] < len(mz_values):
+        raise ValueError(
+            f"Too many compounds given ({len(mz_values)}) "
+            f"for this pooling scheme ({len(pool_scheme)})"
+        )
+
     unused_scheme_idxs = set(range(pool_scheme.shape[0]))
     idxs = []
 
@@ -100,6 +108,8 @@ def apply_constraints(
         mz_cond = np.isclose(mz_val, mz_values[:idx], rtol=0, atol=mz_threshold)
         rt_cond = np.isclose(rt_val, rt_values[:idx], rtol=0, atol=rt_threshold)
         overlapping_drugs = np.where(mz_cond & rt_cond)[0]
+
+        new_ps_idx = None
 
         if len(overlapping_drugs):
             tmp = pool_scheme.iloc[idxs].iloc[overlapping_drugs]
@@ -113,6 +123,9 @@ def apply_constraints(
                     break
         else:
             new_ps_idx = unused_scheme_idxs.pop()
+
+        if new_ps_idx is None:
+            raise RuntimeError("Pool scheme incompatible with the given constraintes!")
 
         idxs.append(new_ps_idx)
 

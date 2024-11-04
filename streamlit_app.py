@@ -54,25 +54,34 @@ def add_drug_info(pool_scheme):
         # show the message
         if num_comps > max_num_comps:
             st.warning(
-                f"Too many compounds given ({num_comps}): increase number "
-                "of pools or decrease number of replicates!"
+                f"Too many compounds given ({num_comps}): "
+                "increase number of pools or decrease number of replicates!"
             )
         # Otherwise, add the labels to the pooling scheme
         else:
             # If MZ and RT are given
             if df_comps.shape[1] > 1:
-                pool_scheme = df_comps.join(
-                    apply_constraints(
+                message = (
+                    " Try increasing number of pools or decreasing "
+                    "number of replicates or changing the seed."
+                )
+                try:
+                    pool_scheme = apply_constraints(
                         pool_scheme,
                         df_comps.iloc[:, 1],
                         df_comps.iloc[:, 2],
                         mz_thresh,
                         rt_thresh,
                     )
-                )
+                except ValueError as e:
+                    st.warning(str(e) + message)
+                except RuntimeError as e:
+                    st.warning(str(e) + message)
+                else:
+                    pool_scheme = df_comps.join(pool_scheme.reset_index(drop=True))
             # If just the names are given
             else:
-                pool_scheme = df_comps.join(pool_scheme.iloc[:num_comps])
+                pool_scheme = df_comps.join(pool_scheme.reset_index(drop=True))
 
     return pool_scheme
 
