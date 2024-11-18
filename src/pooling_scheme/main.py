@@ -35,11 +35,13 @@ def get_scheme(
     save=None,
     possible=None,
 ):
-    custom_possible = False
+    # If list of possible rows is not given as argument, use get_possible
+    # function to get all possible rows
     if possible is None:
-        custom_possible = True
         possible = get_possible(num_pools, num_repl, seed)
 
+    # Create a list of indicies from possible array that create a new pooling
+    # scheme
     idxs = [0]
 
     for i, row in enumerate(possible):
@@ -56,6 +58,7 @@ def get_scheme(
             if num_drugs is not None and len(idxs) >= num_drugs:
                 break
 
+    # Convert the pooling scheme from numpy array to pandas DataFrame
     new_scheme = pd.DataFrame(
         possible[idxs],
         columns=[f"Pool_{i}" for i in range(1, num_pools + 1)],
@@ -69,8 +72,9 @@ def get_scheme(
         "num_drugs": num_drugs,
         "cap": cap,
         "seed": seed,
-        "custom_possible": custom_possible,
     }
+
+    # If save is specified, save to csv
     if save is not None:
         with open(save, "w") as fh:
             fh.write("# " + str(metadata) + "\n")
@@ -88,11 +92,13 @@ def read_header(filename):
 def apply_constraints(
     pool_scheme, mz_values, rt_values, mz_threshold=2.0, rt_threshold=0.5
 ):
+    # Get number of pools and number of replicates from the pooling scheme
     num_pools = pool_scheme.shape[1]
     num_repl = pool_scheme.sum(axis=1).unique()
     assert len(num_repl) == 1, "Invalid pooling scheme"
     num_repl = num_repl[0]
 
+    # Make sure that both constraint arrays are of the same length
     assert len(mz_values) == len(rt_values)
 
     if pool_scheme.shape[0] < len(mz_values):
@@ -105,27 +111,48 @@ def apply_constraints(
     idxs = []
 
     for idx, (mz_val, rt_val) in enumerate(zip(mz_values, rt_values)):
+        # Check with which other drugs the current one overlaps in terms of MZ
+        # and RT values
         mz_cond = np.isclose(mz_val, mz_values[:idx], rtol=0, atol=mz_threshold)
         rt_cond = np.isclose(rt_val, rt_values[:idx], rtol=0, atol=rt_threshold)
         overlapping_drugs = np.where(mz_cond & rt_cond)[0]
 
+        # variable for holding new index of the pooling scheme.
+        # If None at the end of this step of the loop, then
+        # the given pooling scheme cannot fit the given list of compounds
         new_ps_idx = None
 
+        # If current drug overlaps with any of the previous ones, then
         if len(overlapping_drugs):
-            tmp = pool_scheme.iloc[idxs].iloc[overlapping_drugs]
+            # Get the rows of pooling scheme that have already been accepted
+            # and are mapped to drugs that are overlapping with the drug in
+            # current step of the loop
+            scheme_part = pool_scheme.iloc[idxs].iloc[overlapping_drugs]
+
+            # Find the index of the pooling scheme that fits the current drug
             for i in unused_scheme_idxs:
-                if np.all(
-                    cdist(tmp, [pool_scheme.iloc[i]], "hamming") * tmp.shape[1]
-                    == 2 * num_repl
-                ):
+                # Calculate the number of dissimilar columns (pools) between
+                # the given row of pooling scheme and part of the scheme
+                # already built
+                num_dissimilar = (
+                    cdist(scheme_part, [pool_scheme.iloc[i]], "hamming") * num_pools
+                )
+
+                # Check which possible new row has maximum dissimilarity and
+                # assign this row as new row in the pooling scheme with
+                # additional constraints
+                if np.all(num_dissimilar == 2 * num_repl):
                     unused_scheme_idxs.remove(i)
                     new_ps_idx = i
                     break
+
+            # If new index has not been found then throw an error
+            if new_ps_idx is None:
+                raise RuntimeError(
+                    "Pool scheme incompatible with the given constraintes!"
+                )
         else:
             new_ps_idx = unused_scheme_idxs.pop()
-
-        if new_ps_idx is None:
-            raise RuntimeError("Pool scheme incompatible with the given constraintes!")
 
         idxs.append(new_ps_idx)
 
