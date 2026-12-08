@@ -90,7 +90,7 @@ def read_header(filename):
 
 
 def apply_constraints(
-    pool_scheme, mz_values, rt_values, mz_threshold=2.0, rt_threshold=0.5
+    pool_scheme, mz_values, rt_values=None, mz_threshold=2.0, rt_threshold=0.5
 ):
     # Get number of pools and number of replicates from the pooling scheme
     num_pools = pool_scheme.shape[1]
@@ -99,6 +99,8 @@ def apply_constraints(
     num_repl = num_repl[0]
 
     # Make sure that both constraint arrays are of the same length
+    if rt_values is None:
+        rt_values = [None] * len(mz_values)
     assert len(mz_values) == len(rt_values)
 
     if pool_scheme.shape[0] < len(mz_values):
@@ -114,7 +116,9 @@ def apply_constraints(
         # Check with which other drugs the current one overlaps in terms of MZ
         # and RT values
         mz_cond = np.isclose(mz_val, mz_values[:idx], rtol=0, atol=mz_threshold)
-        rt_cond = np.isclose(rt_val, rt_values[:idx], rtol=0, atol=rt_threshold)
+        rt_val = True
+        if rt_val is None:
+            rt_cond = np.isclose(rt_val, rt_values[:idx], rtol=0, atol=rt_threshold)
         overlapping_drugs = np.where(mz_cond & rt_cond)[0]
 
         # variable for holding new index of the pooling scheme.
