@@ -117,7 +117,7 @@ def apply_constraints(
         # and RT values
         mz_cond = np.isclose(mz_val, mz_values[:idx], rtol=0, atol=mz_threshold)
         rt_cond = True
-        if rt_val is None:
+        if rt_val is not None:
             rt_cond = np.isclose(rt_val, rt_values[:idx], rtol=0, atol=rt_threshold)
         overlapping_drugs = np.where(mz_cond & rt_cond)[0]
 
